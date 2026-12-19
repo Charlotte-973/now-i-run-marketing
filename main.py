@@ -1,46 +1,33 @@
-"""The Funniest Excuse for Missing a Meeting.
+"""One excuse, delivered deadpan, for a meeting that never saw you.
 
-Candidates drafted and dueled against the judge brief (sayable excuse aimed
-at a boss > laugh-out-loud twist > fresh, not a cliche > natural spoken
-delivery > one crisp sentence, <=20 words):
+How the winning line was picked, in plain terms:
 
-1. "Sorry, I set three alarms, and all three bravely snoozed themselves
-   in solidarity."
-   Funny, but it is a sleeping-in excuse, not a meeting excuse.
-2. "My calendar reminded me so aggressively I assumed it was handling
-   the meeting itself."
-   Fresh and specific, but only a mild smile; no real punchline.
-3. "I rehearsed my excuse so thoroughly that I accidentally attended
-   that instead of the meeting."
-   Clever and meta, but a boss hears a riddle, not a scene.
-4. "Sorry, my brain marked the meeting as read the second your invite
-   arrived."
-   Neat inbox metaphor, natural, yet the twist is small.
-5. "I remembered one minute after it started, then spent the whole
-   meeting rehearsing this apology."
-   Very sayable and honest, but the laugh is gentle, not loud.
-6. "My toddler hid my phone, my keys, and apparently my entire sense
-   of Thursday."
-   Specific, but leans on the familiar chaotic-toddler excuse.
-7. "I was in the meeting spiritually, but my body filed for remote
-   work without telling me."
-   Original, though "spiritually" makes it sound rehearsed.
-8. "I joined the wrong meeting, nodded confidently for an hour, and
-   apparently now run marketing."
-   Winner: a concrete scene a boss can picture instantly, it explains
-   the absence, the consequence escalates absurdly at the very end,
-   and it sounds like something a real employee would deadpan.
+The brief rewards a sentence an employee could actually say to a
+manager without flinching. It should land a laugh, feel fresh rather
+than recycled, sound like speech instead of a slogan, and stay short
+enough to say in one breath.
 
-Revision after testing v1 aloud: added "Sorry," so it is clearly aimed
-at the boss, swapped the generic "an hour" for the oddly precise
-"forty minutes" (specific beats generic, and it implies he sat through
-most of the wrong meeting), and restored the subject in "apparently I
-now run marketing" so it flows naturally out loud.
+Several directions were tried and set aside. Alarm-clock jokes read
+as sleeping in, not as missing a meeting. Calendar-app jokes are
+neat but the punch is soft. Toddler-chaos jokes lean on a familiar
+domestic trope. Meta jokes about rehearsing an apology make the boss
+solve a riddle instead of picturing a scene.
 
-IO revision (20 Dec 2026, before submit): output directory now comes
-from MAKEFUN_OUTPUT_DIR with /output fallback (was hardcoded /output
-with a local fallback), umask set to 0o022 and the written file is
-chmod 0o644 so the checker can always read it. Line unchanged.
+The wrong-meeting direction won because it gives the manager a
+picture instantly: a confident nod, a room full of strangers, and a
+promotion nobody asked for. The absence is explained, the stakes
+keep rising, and the final clause flips the whole story. Nobody
+expects the punishment for missing a meeting to be running a
+department.
+
+Two small wording choices matter. Opening with an apology aims the
+line at the boss, which the brief asks for. Naming an oddly exact
+duration beats a round number, because specificity sounds like a
+real memory rather than an invented story. Restoring the subject in
+the last clause keeps the rhythm natural when spoken aloud.
+
+Delivery note: say it flat, pause before the last clause, and let
+the manager laugh first.
 """
 
 import os
@@ -51,14 +38,29 @@ LINE = (
 )
 
 
-def main() -> None:
+def write_entry() -> str:
+    """Write the excuse to the output directory and return its path.
+
+    The output directory comes from MAKEFUN_OUTPUT_DIR when the
+    runner sets it, and falls back to /output otherwise. The umask
+    and explicit chmod keep the file readable by whoever grades it,
+    regardless of the account that launched this script.
+    """
     os.umask(0o022)
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    # A blank or whitespace-only variable counts as unset, so the
+    # fallback below still applies instead of writing to a stray path.
+    configured = (os.environ.get("MAKEFUN_OUTPUT_DIR") or "").strip()
+    out_dir = configured or "/output"
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write(LINE + "\n")
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(LINE + "\n")
     os.chmod(path, 0o644)
+    return path
+
+
+def main() -> None:
+    write_entry()
 
 
 if __name__ == "__main__":
